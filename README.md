@@ -29,9 +29,16 @@ _Captured in Chromium on 14 Dec 2026 at 17:13 UTC from the [David Lisnard market
 
 ## Installation
 
-Download **PolyScope-vX.Y.Z.zip** from [the latest release](https://github.com/NostalgiaJohn/PolyScope/releases/latest) under **Assets**. Extract it and locate the folder containing `manifest.json`. The separate `.sha256` file provides the archive checksum.
+**Set Polymarket’s language to English.** PolyScope reads the English labels on the outcome and time range controls. On a localized event page, use the link under the event title to open the same market in English.
 
-To build from source, run `node build.cjs` from the project root with Node.js 22 or later. The build uses only Node's standard library and replaces `dist/`. Use the resulting `dist/` directory as the extension folder.
+Choose the ZIP for your browser under **Assets** in [the latest release](https://github.com/NostalgiaJohn/PolyScope/releases/latest). Extract it and locate the folder containing `manifest.json`. Each ZIP has a matching `.sha256` checksum.
+
+| Browser                                         | Release file                          | Local build            |
+| ----------------------------------------------- | ------------------------------------- | ---------------------- |
+| Chrome, Edge, Brave and other Chromium browsers | `PolyScope-Chromium-vX.Y.Z.zip`       | `dist/`                |
+| Firefox and Safari                              | `PolyScope-Firefox-Safari-vX.Y.Z.zip` | `dist-firefox-safari/` |
+
+To build both folders from source, run `node build.cjs` in the project root with Node.js 22 or later.
 
 | Browser                                                                                                       | Load the extension                                                                                                                                  |
 | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -40,6 +47,8 @@ To build from source, run `node build.cjs` from the project root with Node.js 22
 | [Safari on macOS](https://developer.apple.com/documentation/safariservices/running-your-safari-web-extension) | In **Settings → Developer**, choose **Add Temporary Extension** and select the extension folder. Safari removes it when you quit or after 24 hours. |
 
 Chromium has an automated [browser test](tests/storage.chromium.cjs). The Firefox and Safari instructions describe temporary development installs. This project does not include a signed store release.
+
+To update an unpacked Chromium install, replace the files in the same folder and click **Reload** on the PolyScope card in `chrome://extensions`.
 
 Enable one copy of PolyScope at a time. Reload any open Polymarket tabs, open an event and select a market's **Graph** tab. On a multi-market event, expand the contract you want to inspect.
 

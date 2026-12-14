@@ -9,7 +9,7 @@ node build.cjs
 node --test tests/*.test.cjs
 ```
 
-The build replaces `dist/`. Keep edits in the source directories. Reload the extension in the browser's extension manager after rebuilding, then reload the Polymarket tab.
+The build replaces `dist/` for Chromium and `dist-firefox-safari/` for Firefox and Safari. Keep edits in the source directories. Reload the extension in the browser's extension manager after rebuilding, then reload the Polymarket tab.
 
 To run the Chromium test or format the project, install the pinned development tools with npm.
 
@@ -21,7 +21,7 @@ npm run test:browser
 npm run format:check
 ```
 
-`npm test` rebuilds before running the unit suite. `npm run test:browser` creates a temporary Chromium profile, loads the unpacked extension and intercepts page and API requests with local fixtures. It exercises the content script, background, native IndexedDB, storage controls, stale writes, preferences and a local source download. It does not measure live API latency.
+`npm test` rebuilds before running the unit suite. `npm run test:browser` creates a temporary Chromium profile, loads the unpacked extension and intercepts page and API requests with local fixtures. It exercises the language reminder, content script, background, native IndexedDB, storage controls, stale writes, preferences and a local source download. It does not measure live API latency.
 
 ## Where to make a change
 
@@ -41,7 +41,7 @@ The [architecture guide](ARCHITECTURE.md) explains the boundaries between these 
 
 ## Browser checks
 
-1. Load the extension in a clean test profile. Visit an event directly, then reach a second event from Home without a full reload. Confirm one switch appears for each native chart.
+1. Load the matching browser build in a clean test profile. Open a localized event and follow the English link. Check that the same market opens, then reach a second event from Home without a full reload. Confirm one switch appears for each native chart.
 2. Switch outcomes and time horizons. Check that the price scale fits the visible candles. Pin a candle, sort its fills and press Esc. The readouts should resume following the pointer.
 3. Open **Manage storage**. Check a multi-market event, reload it and compare the saved sizes. Clear that event while a chart is open. Verify that another event's data and your preferences remain intact.
 4. For performance work, record cold and warm visits to the same market and range. Mark chart coverage, live verification and Holdings publication separately. Identify the browser, build and data source with each result.
@@ -50,11 +50,11 @@ The [architecture guide](ARCHITECTURE.md) explains the boundaries between these 
 
 Set the version in [package.json](package.json). Keep the lockfile in sync. Run the formatter check, unit tests and Chromium test. Confirm the manifest lists only the intended site and API permissions. Update [privacy disclosures](PRIVACY.md) when changing requests or saved data.
 
-The unpacked extension is `dist/`. Its root contains `manifest.json`, the runtime, the AGPLv3 license and an offline `source/` tree. The build includes only the files it uses. The [rebuild test](tests/build.test.cjs) copies that source to an empty directory and compares its entire output with the installed files. Keep the license and matching source with the distributed build.
+Each build contains `manifest.json`, the runtime, the AGPLv3 license and an offline `source/` tree. The build includes only the files it uses. The [rebuild test](tests/build.test.cjs) copies that source to an empty directory and compares its entire output with the installed files. Keep the license and matching source with the distributed build.
 
 ### GitHub Actions
 
-[Build](.github/workflows/build.yml) checks formatting, runs the Node and Chromium tests, and packages the extension for pull requests, pushes to `main` and version tags. A manual run also produces a downloadable artifact. The build verifies that the unzipped contents match `dist/` and keeps the artifact for 14 days.
+[Build](.github/workflows/build.yml) checks formatting, runs the Node and Chromium tests, and packages the extension for pull requests, pushes to `main` and version tags. A manual run also produces a downloadable artifact. The build verifies that each ZIP matches its unpacked directory and keeps the artifact for 14 days.
 
 When the checks on `main` pass, tag the tested commit. Run these commands from a clean, up-to-date `main` checkout after updating the version.
 
@@ -64,7 +64,7 @@ git tag -a "$tag" -m "PolyScope $tag"
 git push origin "$tag"
 ```
 
-A pushed tag must match `v` followed by the exact version in `package.json`. Only a successful tag build runs the release job. It downloads the tested artifact, rechecks SHA-256 and publishes the ZIP and checksum on [GitHub Releases](https://github.com/NostalgiaJohn/PolyScope/releases). The workflow does not sign or submit builds to browser stores.
+A pushed tag must match `v` followed by the exact version in `package.json`. Only a successful tag build runs the release job. It downloads the tested artifact, rechecks SHA-256 and publishes both ZIPs and their checksums on [GitHub Releases](https://github.com/NostalgiaJohn/PolyScope/releases). The workflow does not sign or submit builds to browser stores.
 
 ### Star history
 

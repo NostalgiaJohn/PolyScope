@@ -18,10 +18,12 @@ The content script owns the chart, both data loaders and their live state. The b
 
 [build.cjs](build.cjs) assembles two private JavaScript scopes. In the content script, `PolyScopeAPI.request` sends a message through [client.js](extension/client.js). In the background, the same name refers to the HTTP implementation in [api.js](src/api.js). Only the background performs network requests.
 
+Both builds use Manifest V3. Chromium loads `background.js` as a service worker. Firefox and Safari load it as an event page. Only the `background` declaration in `manifest.json` differs between the packages.
+
 ## From navigation to the first candle
 
 1. [scope.js](src/scope.js) checks the top-level site. [start.js](extension/start.js) loads preferences from `storage.local` before the first render. Invalid settings fall back individually to [defaults](src/preferences.js).
-2. [app.js](src/app.js) watches DOM changes and browser navigation. On an event route, `scan()` locates each native chart. A `Panel` inserts the switch and chart into separate shadow roots. Choosing Original restores the native display.
+2. [app.js](src/app.js) watches DOM changes and browser navigation. On a non-English event page, `scan()` leaves the native chart in place and shows one dismissible reminder. It checks the URL prefix and the page’s `lang` attribute. On English event pages, it locates each native chart. A `Panel` inserts the switch and chart into separate shadow roots. Choosing Original restores the native display.
 3. `Panel.open()` shares one event request per route. The event supplies the condition ID for the displayed market and the outcome token IDs. A generation counter prevents a late response from opening a closed panel.
 4. `Registry.acquire()` in [history.js](src/history.js) gives that market two loaders. Multiple panels for the same condition in one tab share them. The chart and Holdings progress independently.
 5. The chart can render cached or partially downloaded rows. It considers the range complete once the loader covers it, verifies freshness and reports no rejected rows. Holdings publishes only after the market trade history and current positions both succeed.
