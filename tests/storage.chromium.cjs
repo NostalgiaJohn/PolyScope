@@ -23,12 +23,13 @@ for (const e of markets) {
 }
 const wallet = '0x' + 'a'.repeat(40);
 const pageHTML =
-  '<!doctype html><html><body><main><section style="position:relative">' +
+  '<!doctype html><html><body><main><h1>Event</h1><section style="position:relative">' +
   '<div role="tablist" aria-label="Select chart window"><button aria-selected="true">ALL</button></div>' +
   '<button aria-label="Switch to No">Yes</button><div id="group-chart-container">Graph</div></section></main></body></html>';
 let reads = 0;
 let rate = 100;
 function endpoint(url) {
+  reads++;
   const condition_id = url.searchParams.get('condition');
   if (url.hostname === 'gamma-api.polymarket.com')
     return markets.find((e) => url.pathname.endsWith(e.slug));
@@ -46,9 +47,46 @@ function endpoint(url) {
             transaction_hash: '0xabc',
           },
         ];
-  reads++;
   return { data, pagination: { has_more: false } };
 }
+
+async function checkLanguage(ctx) {
+  const page = await ctx.newPage();
+  const prompt = page.locator('[data-polyscope-language]');
+  const chart = page.locator('[data-polyscope][data-fills="1"][data-holdings-state="ready"]');
+  const market = '/event/event-one/market-1?source=example#graph';
+  await page.goto('https://polymarket.com/fr/');
+  await page.evaluate((path) => {
+    document.documentElement.lang = 'fr';
+    history.pushState({}, '', '/fr' + path);
+  }, market);
+  await prompt.waitFor();
+  assert.equal(await prompt.count(), 1);
+  assert(await page.locator('#group-chart-container').isVisible());
+  assert.equal(await page.locator('[data-polyscope-toolbar]').count(), 0);
+  await prompt.getByRole('button', { name: 'Dismiss language reminder' }).click();
+  await page.evaluate(() => document.querySelector('main').append(document.createElement('div')));
+  assert(await prompt.isHidden());
+  await page.goto('https://polymarket.com/zh' + market);
+  await prompt.waitFor();
+  assert.equal(reads, 0);
+  await prompt.getByRole('link', { name: 'open this market in English' }).click();
+  await chart.waitFor();
+  assert.equal(page.url(), 'https://polymarket.com' + market);
+  assert.equal(await prompt.count(), 0);
+  // The site can change the document language without changing the URL.
+  await page.evaluate(() => (document.documentElement.lang = 'fr'));
+  await prompt.waitFor();
+  assert.equal(await page.locator('[data-polyscope]').count(), 0);
+  assert(await page.locator('#group-chart-container').isVisible());
+  assert.equal(await prompt.getByRole('link').count(), 0);
+  await page.evaluate(() => (document.documentElement.lang = 'en-GB'));
+  await chart.waitFor();
+  assert.equal(await prompt.count(), 0);
+  assert.equal(await page.locator('[data-polyscope-toolbar]').count(), 1);
+  return page;
+}
+
 (async () => {
   const ctx = await chromium.launchPersistentContext('', {
     headless: true,
@@ -84,7 +122,7 @@ function endpoint(url) {
       }
       return p;
     };
-    const first = await open(1);
+    const first = await checkLanguage(ctx);
     const second = await open(2);
     const other = await open(3);
     const opts = ctx.waitForEvent('page');

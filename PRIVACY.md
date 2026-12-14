@@ -4,12 +4,12 @@ PolyScope runs in the browser. It has no analytics service, account system or ap
 
 ## Access
 
-| Permission or site                                            | Purpose                                                                                                                                                                               |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `https://polymarket.com/*` and `https://www.polymarket.com/*` | Detect navigation into an event, read the selected outcome and range, and mount the chart. Starting on the home page lets PolyScope follow a transition to an event without a reload. |
-| `https://gamma-api.polymarket.com/*`                          | Resolve an event slug to its markets and token IDs.                                                                                                                                   |
-| `https://data-api.polymarket.com/*`                           | Read public trades and open positions for a market.                                                                                                                                   |
-| `storage`                                                     | Save chart preferences in the extension's local browser profile.                                                                                                                      |
+| Permission or site                                            | Purpose                                                                                                                                                                                                |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `https://polymarket.com/*` and `https://www.polymarket.com/*` | Detect event navigation, check the site language, read the selected outcome and range, and mount the chart. Starting on the home page lets PolyScope follow a transition to an event without a reload. |
+| `https://gamma-api.polymarket.com/*`                          | Resolve an event slug to its markets and token IDs.                                                                                                                                                    |
+| `https://data-api.polymarket.com/*`                           | Read public trades and open positions for a market.                                                                                                                                                    |
+| `storage`                                                     | Save chart preferences in the extension's local browser profile.                                                                                                                                       |
 
 The [background script](extension/background.js) allows only public event, trade and position requests. It constructs each URL from validated fields. Requests omit credentials and refuse redirects. Polymarket receives ordinary network information, including the IP address and the requested event slug or market condition ID. The extension never requests a wallet's full trading history.
 

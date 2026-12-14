@@ -10,9 +10,25 @@ const PolyScopePageScope = (() => {
       ['polymarket.com', 'www.polymarket.com'].includes(location.hostname)
     );
   }
-  function supportsLocation(location) {
-    return supportsHost(location) && /^\/event\/[^/]+(?:\/|$)/.test(location.pathname);
+  // Polymarket prefixes localized events with a language tag. The browser's
+  // own language can differ from the language of the chart controls.
+  function eventRoute(location, lang = '') {
+    if (!supportsHost(location)) return null;
+    const match = /^\/(?:([a-z]{2,3}(?:-[a-z0-9]+)*)\/)?event\/([^/]+)(?:\/([^/]+))?/i.exec(
+      location.pathname,
+    );
+    if (!match) return null;
+    const [, locale, slug, marketSlug] = match;
+    const translated = (tag) => Boolean(tag) && !/^en(?:-|$)/i.test(tag);
+    const url = new URL(location.href);
+    if (locale) url.pathname = url.pathname.slice(locale.length + 1);
+    return {
+      slug,
+      marketSlug: url.searchParams.get('marketSlug') || marketSlug,
+      needsEnglish: translated(locale) || translated(lang),
+      englishURL: locale ? url.href : null,
+    };
   }
-  return { supportsHost, supportsLocation };
+  return { supportsHost, eventRoute };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = PolyScopePageScope;

@@ -10,16 +10,18 @@ function startPolyScope(prefs, savePreferences, openStorage) {
   const dataRegistry = new PolyScopeMarketData.Registry(request);
   const horizons = { '1H': 3600, '6H': 21600, '1D': 86400, '1W': 604800, '1M': 2592000, ALL: 0 };
   let currentPath = '',
+    currentLang = '',
+    route = null,
+    languageNote = null,
     eventPromise = null,
     scheduled = false;
   const save = () => savePreferences(prefs);
-  const slug = () => location.pathname.split('/event/')[1]?.split('/')[0];
   // Panels on the same route can request metadata concurrently. Share one
   // promise until navigation, but allow the next open to retry a failed fetch.
   function getEvent() {
     if (!eventPromise)
       eventPromise = request(
-        'https://gamma-api.polymarket.com/events/slug/' + encodeURIComponent(slug()),
+        'https://gamma-api.polymarket.com/events/slug/' + encodeURIComponent(route.slug),
       ).catch((e) => {
         eventPromise = null;
         throw e;
@@ -224,11 +226,9 @@ function startPolyScope(prefs, savePreferences, openStorage) {
           .join(' ') ||
         region?.getAttribute('aria-label') ||
         '';
-      const marketSlug =
-        new URL(location.href).searchParams.get('marketSlug') || location.pathname.split('/')[3];
       return (
         markets.find((m) => m.groupItemTitle && label.includes(m.groupItemTitle)) ||
-        markets.find((m) => m.slug === marketSlug) ||
+        markets.find((m) => m.slug === route.marketSlug) ||
         (markets.length === 1 ? markets[0] : null)
       );
     }
@@ -286,7 +286,7 @@ function startPolyScope(prefs, savePreferences, openStorage) {
               this.updateHoldings();
             }, config.HOLDINGS_RENDER_DELAY_MS);
         },
-        { id: String(event.id ?? slug()), title: event.title || slug(), slug: slug() },
+        { id: String(event.id ?? route.slug), title: event.title || route.slug, slug: route.slug },
       );
       this.releaseData = lease.release;
       this.history = lease.store.chart;
@@ -565,14 +565,31 @@ function startPolyScope(prefs, savePreferences, openStorage) {
     }
   }
   function scan() {
-    const route = location.pathname + location.search;
-    if (route !== currentPath) {
+    const path = location.pathname + location.search;
+    const lang = document.documentElement?.lang || '';
+    if (path !== currentPath || lang !== currentLang) {
       for (const p of mounts.values()) p.destroy();
       mounts.clear();
+      languageNote?.remove();
+      languageNote = null;
       eventPromise = null;
-      currentPath = route;
+      currentPath = path;
+      currentLang = lang;
+      route = PolyScopePageScope.eventRoute(location, lang);
     }
-    if (!PolyScopePageScope.supportsLocation(location) || !slug()) return;
+    if (!route) return;
+    // Translated outcome and range labels cannot reliably identify the data.
+    // Leave the native chart intact and ask once, even on multi-market events.
+    if (route.needsEnglish) {
+      if (languageNote?.hidden || languageNote?.isConnected) return;
+      const title = document.querySelector('main h1');
+      const chart = !title && document.querySelector('#group-chart-container');
+      if (!title && !chart) return;
+      languageNote = PolyScopeUI.languageNotice(route.englishURL);
+      if (title) title.after(languageNote);
+      else chart.before(languageNote);
+      return;
+    }
     for (const [el, p] of mounts) {
       if (!el.isConnected || !p.host.isConnected || !p.toolbarHost.isConnected) {
         p.destroy();
@@ -605,7 +622,7 @@ function startPolyScope(prefs, savePreferences, openStorage) {
     childList: true,
     subtree: true,
     attributes: true,
-    attributeFilter: ['aria-label', 'aria-selected'],
+    attributeFilter: ['aria-label', 'aria-selected', 'lang'],
   });
   window.addEventListener('popstate', schedule);
   window.addEventListener('pageshow', schedule);

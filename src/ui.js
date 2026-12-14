@@ -80,6 +80,24 @@ const PolyScopeUI = (() => {
       cancelAnimationFrame(this.frame);
     }
   }
+  function languageNotice(englishURL) {
+    const host = document.createElement('div');
+    host.dataset.polyscopeLanguage = '';
+    const root = host.attachShadow({ mode: 'open' });
+    root.innerHTML = `
+      <style>${PolyScopeStyles}</style>
+      <div class="language" lang="en" dir="ltr" role="status">
+        <span>To use <strong>PolyScope</strong>, <a>open this market in English</a>.</span>
+        <button type="button" aria-label="Dismiss language reminder">×</button>
+      </div>`;
+    const link = root.querySelector('a');
+    if (englishURL) link.href = englishURL;
+    else link.replaceWith('set Polymarket’s language to English');
+    root.querySelector('button').onclick = () => {
+      host.hidden = true;
+    };
+    return host;
+  }
   // Wheel, keyboard and pointer input share one bounded selection path.
   // Wheel accumulation avoids skipping intervals on high-resolution trackpads.
   class Timeframe {
@@ -184,6 +202,6 @@ const PolyScopeUI = (() => {
       document.removeEventListener('pointerdown', this.outside);
     }
   }
-  return { detectLight, Theme, Timeframe, intervals };
+  return { detectLight, Theme, Timeframe, intervals, languageNotice };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = PolyScopeUI;

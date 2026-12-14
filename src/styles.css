@@ -67,6 +67,31 @@ input:focus-visible {
   outline: 2px solid var(--ps-blue);
   outline-offset: 2px;
 }
+:host([data-polyscope-language]) {
+  color: inherit;
+  font: inherit;
+}
+.language {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.language a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.language button {
+  font-size: 18px;
+  line-height: 1;
+  padding: 0 6px;
+  min-height: 26px;
+}
+.language button:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
 .toolbar {
   display: flex;
   align-items: center;
