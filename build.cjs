@@ -6,20 +6,18 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { version, description, license } = require('./package.json');
-const dist = path.join(__dirname, 'dist');
+// Chromium warns about background.scripts in MV3. Firefox and Safari use
+// event pages. Both packages run the same code and request the same access.
+const targets = {
+  dist: { service_worker: 'background.js' },
+  'dist-firefox-safari': { scripts: ['background.js'] },
+};
+const files = new Map();
 const inputs = new Set(['build.cjs', 'package.json']);
 function read(name) {
   inputs.add(name);
   return fs.readFileSync(path.join(__dirname, name), 'utf8');
 }
-function write(name, data) {
-  const file = path.join(dist, name);
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, data);
-}
-
-// This directory is generated. Do not package leftovers from earlier builds.
-fs.rmSync(dist, { recursive: true, force: true });
 const manifest = {
   manifest_version: 3,
   name: 'PolyScope',
@@ -35,16 +33,14 @@ const manifest = {
       all_frames: false,
     },
   ],
-  background: { service_worker: 'background.js', scripts: ['background.js'] },
   action: { default_title: 'Manage PolyScope storage' },
   options_ui: { page: 'options.html', open_in_tab: true },
 };
-write('manifest.json', JSON.stringify(manifest, null, 2) + '\n');
 
 // Each entry point has a private scope. Keep the page guard ahead of all
 // browser API access and load constants before the modules that capture them.
 function bundle(name, parts) {
-  write(
+  files.set(
     name,
     [
       '// Copyright (c) 2026 PolyScope contributors',
@@ -88,25 +84,35 @@ bundle('background.js', [
   read('extension/background.js'),
 ]);
 for (const file of ['options.html', 'options.css', 'options.js', 'database.js'])
-  write(file, read('extension/' + file));
+  files.set(file, read('extension/' + file));
 
 const terms = read('LICENSE');
-write('LICENSE', terms);
+files.set('LICENSE', terms);
 const about = read('extension/about.html');
 // Each install carries its exact editable inputs, including this build script.
 // The explicit input list excludes local caches, test data and dependencies.
 const names = [...inputs].sort();
-for (const name of names) write('source/' + name, read(name));
+for (const name of names) files.set('source/' + name, read(name));
 const links = names.map(
   (name) => '<li><a download href="source/' + name + '">' + name + '</a></li>',
 );
 const escapeText = (text) =>
   text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-write(
+files.set(
   'about.html',
   about
     .replace('{{version}}', () => escapeText(version))
     .replace('{{sources}}', () => links.join('\n'))
     .replace('{{license}}', () => escapeText(terms)),
 );
-console.log('Built PolyScope ' + version + ' in ' + dist);
+for (const [directory, background] of Object.entries(targets)) {
+  const dist = path.join(__dirname, directory);
+  fs.rmSync(dist, { recursive: true, force: true });
+  files.set('manifest.json', JSON.stringify({ ...manifest, background }, null, 2) + '\n');
+  for (const [name, data] of files) {
+    const file = path.join(dist, name);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, data);
+  }
+  console.log('Built PolyScope ' + version + ' in ' + dist);
+}

@@ -37,26 +37,28 @@ jobs:
       - name: Install Chromium and its Linux dependencies
         run: npx --no-install playwright-core install --with-deps chromium
       - run: npm run test:browser
-      - name: Package and verify the unpacked extension
+      - name: Package and verify both browser builds
         shell: bash
         run: |
           set -euo pipefail
-          file="PolyScope-v$VERSION.zip"
           mkdir release
           # Normalize timestamps and ordering so the same revision yields the same ZIP.
           export TZ=UTC
           stamp=$(git log -1 --format=%ct)
-          (
-            cd dist
-            find . -type f -exec touch -d "@$stamp" {} +
-            find . -type f -printf '%P\n' | LC_ALL=C sort | zip -X -q "../release/$file" -@
-          )
-          unzip -q "release/$file" -d "$RUNNER_TEMP/check"
-          test -s "$RUNNER_TEMP/check/manifest.json"
-          diff -r dist "$RUNNER_TEMP/check"
-          cd release
-          sha256sum "$file" > "$file.sha256"
-          sha256sum -c "$file.sha256"
+          package_extension() {
+            local dir="$1" file="PolyScope-$2-v$VERSION.zip" check="$RUNNER_TEMP/check-$2"
+            (
+              cd "$dir"
+              find . -type f -exec touch -d "@$stamp" {} +
+              find . -type f -printf '%P\n' | LC_ALL=C sort | zip -X -q "../release/$file" -@
+            )
+            unzip -q "release/$file" -d "$check"
+            test -s "$check/manifest.json"
+            diff -r "$dir" "$check"
+            (cd release && sha256sum "$file" > "$file.sha256" && sha256sum -c "$file.sha256")
+          }
+          package_extension dist Chromium
+          package_extension dist-firefox-safari Firefox-Safari
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: PolyScope-v${{ env.VERSION }}
@@ -76,15 +78,16 @@ jobs:
         with:
           name: PolyScope-${{ github.ref_name }}
           path: release
-      - name: Publish the tested archive and checksum
+      - name: Publish the tested archives and checksums
         working-directory: release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          file="PolyScope-$GITHUB_REF_NAME.zip"
-          sha256sum -c "$file.sha256"
-          gh release create "$GITHUB_REF_NAME" "$file" "$file.sha256" \
+          chromium="PolyScope-Chromium-$GITHUB_REF_NAME.zip"
+          other="PolyScope-Firefox-Safari-$GITHUB_REF_NAME.zip"
+          sha256sum -c "$chromium.sha256" "$other.sha256"
+          gh release create "$GITHUB_REF_NAME" "$chromium" "$chromium.sha256" "$other" "$other.sha256" \
             --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "PolyScope $GITHUB_REF_NAME" \
-            --notes "Download **$file** under Assets. Extract the folder and load the directory containing manifest.json. The extension includes the AGPLv3 license and its matching source. [Installation guide](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#installation)" \
+            --notes "Download **$chromium** for Chrome, Edge or Brave, or **$other** for Firefox or Safari. Extract the ZIP and load the folder containing manifest.json. Set Polymarket’s language to **English**. [Installation guide](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#installation)" \
             --generate-notes

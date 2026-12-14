@@ -12,6 +12,24 @@ const dist = path.join(root, 'dist');
 const source = path.join(dist, 'source');
 const meta = require('../package.json');
 
+test('MV3 packages differ only in the background declaration', () => {
+  const { background: worker, ...chromium } = require('../dist/manifest.json');
+  const { background: page, ...other } = require('../dist-firefox-safari/manifest.json');
+  assert.deepEqual(worker, { service_worker: 'background.js' });
+  assert.deepEqual(page, { scripts: ['background.js'] });
+  assert.deepEqual(chromium, other);
+  const alternate = path.join(root, 'dist-firefox-safari');
+  assert.deepEqual(namesIn(alternate), namesIn(dist));
+  for (const name of namesIn(dist)) {
+    if (name === 'manifest.json') continue;
+    assert.deepEqual(
+      fs.readFileSync(path.join(dist, name)),
+      fs.readFileSync(path.join(alternate, name)),
+      name,
+    );
+  }
+});
+
 test('the extension and the offline source identify the same licensed build', () => {
   const manifest = require('../dist/manifest.json');
   assert.equal(meta.license, 'AGPL-3.0-only');
@@ -48,18 +66,21 @@ function namesIn(folder) {
     .sort();
 }
 
-test('the installed source alone reproduces the full unpacked extension', (t) => {
+test('the installed source alone reproduces both unpacked extensions', (t) => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'polyscope-build-'));
   t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
   fs.cpSync(source, tmp, { recursive: true });
   execFileSync(process.execPath, [path.join(tmp, 'build.cjs')], { cwd: tmp });
-  const rebuilt = path.join(tmp, 'dist');
-  const files = namesIn(dist);
-  assert.deepEqual(namesIn(rebuilt), files);
-  for (const name of files)
-    assert.deepEqual(
-      fs.readFileSync(path.join(rebuilt, name)),
-      fs.readFileSync(path.join(dist, name)),
-      name,
-    );
+  for (const directory of ['dist', 'dist-firefox-safari']) {
+    const rebuilt = path.join(tmp, directory);
+    const installed = path.join(root, directory);
+    const files = namesIn(installed);
+    assert.deepEqual(namesIn(rebuilt), files);
+    for (const name of files)
+      assert.deepEqual(
+        fs.readFileSync(path.join(rebuilt, name)),
+        fs.readFileSync(path.join(installed, name)),
+        name,
+      );
+  }
 });

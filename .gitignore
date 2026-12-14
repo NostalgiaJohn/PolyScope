@@ -1,4 +1,5 @@
 /dist/
+/dist-firefox-safari/
 /node_modules/
 /coverage/
 .DS_Store
