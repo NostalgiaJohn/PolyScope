@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="129" height="24" viewBox="0 0 129 24" role="img" aria-label="MANIFEST V3">
+  <title>MANIFEST · V3</title>
+  <rect width="129" height="24" rx="6" fill="#1f2c42"/>
+  <path d="M93 0h30q6 0 6 6v12q0 6 -6 6h-30Z" fill="#087c72"/>
+  <path d="M-6 -3L0 -6 6 -3 0 0Z M-6 0L0 3 6 0 M-6 3L0 6 6 3" transform="translate(14 12)" fill="none" stroke="#deebff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#fff" font-family="Verdana,DejaVu Sans,sans-serif" font-weight="600">
+    <text x="27" y="15.5" font-size="10" letter-spacing=".3">MANIFEST</text>
+    <text x="111" y="16" font-size="11" text-anchor="middle">V3</text>
+  </g>
+</svg>

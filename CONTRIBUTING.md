@@ -52,4 +52,20 @@ Set the version in [package.json](package.json). Keep the lockfile in sync. Run 
 
 The unpacked extension is `dist/`. Its root contains `manifest.json`, the runtime, the AGPLv3 license and an offline `source/` tree. The build includes only the files it uses. The [rebuild test](tests/build.test.cjs) copies that source to an empty directory and compares its entire output with the installed files. Keep the license and matching source with the distributed build.
 
-For a GitHub release, tag the matching project revision and publish the tested build alongside that revision. This repository contains no store credentials or signing process.
+### GitHub Actions
+
+[Build](.github/workflows/build.yml) checks formatting, runs the Node and Chromium tests, and packages the extension for pull requests, pushes to §main§ and version tags. A manual run also produces a downloadable artifact. The build verifies that the unzipped contents match §dist/§ and keeps the artifact for 14 days.
+
+When the checks on §main§ pass, tag the tested commit. Run these commands from a clean, up-to-date §main§ checkout after updating the version.
+
+§§§sh
+tag="v$(node -p "require('./package.json').version")"
+git tag -a "$tag" -m "PolyScope $tag"
+git push origin "$tag"
+§§§
+
+A pushed tag must match §v§ followed by the exact version in §package.json§. Only a successful tag build runs the release job. It downloads the tested artifact, rechecks SHA-256 and publishes the ZIP and checksum on [GitHub Releases](https://github.com/NostalgiaJohn/PolyScope/releases). The workflow does not sign or submit builds to browser stores.
+
+### Star history
+
+[Star history](.github/workflows/stars.yml) checks the repository's aggregate star count on a new star, once a day and on manual runs. It updates [the daily series](docs/stars.csv) and [the chart](docs/star-history.svg) only when the series changes. The daily check also catches removed stars. The chart begins with the first observation. The workflow uses the repository token and sends no private data to an external chart service.
