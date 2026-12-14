@@ -54,17 +54,17 @@ The unpacked extension is `dist/`. Its root contains `manifest.json`, the runtim
 
 ### GitHub Actions
 
-[Build](.github/workflows/build.yml) checks formatting, runs the Node and Chromium tests, and packages the extension for pull requests, pushes to §main§ and version tags. A manual run also produces a downloadable artifact. The build verifies that the unzipped contents match §dist/§ and keeps the artifact for 14 days.
+[Build](.github/workflows/build.yml) checks formatting, runs the Node and Chromium tests, and packages the extension for pull requests, pushes to `main` and version tags. A manual run also produces a downloadable artifact. The build verifies that the unzipped contents match `dist/` and keeps the artifact for 14 days.
 
-When the checks on §main§ pass, tag the tested commit. Run these commands from a clean, up-to-date §main§ checkout after updating the version.
+When the checks on `main` pass, tag the tested commit. Run these commands from a clean, up-to-date `main` checkout after updating the version.
 
-§§§sh
+```sh
 tag="v$(node -p "require('./package.json').version")"
 git tag -a "$tag" -m "PolyScope $tag"
 git push origin "$tag"
-§§§
+```
 
-A pushed tag must match §v§ followed by the exact version in §package.json§. Only a successful tag build runs the release job. It downloads the tested artifact, rechecks SHA-256 and publishes the ZIP and checksum on [GitHub Releases](https://github.com/NostalgiaJohn/PolyScope/releases). The workflow does not sign or submit builds to browser stores.
+A pushed tag must match `v` followed by the exact version in `package.json`. Only a successful tag build runs the release job. It downloads the tested artifact, rechecks SHA-256 and publishes the ZIP and checksum on [GitHub Releases](https://github.com/NostalgiaJohn/PolyScope/releases). The workflow does not sign or submit builds to browser stores.
 
 ### Star history
 

@@ -29,14 +29,14 @@ _Captured in Chromium on 14 Dec 2026 at 17:13 UTC from the [David Lisnard market
 
 ## Installation
 
-Download **PolyScope-vX.Y.Z.zip** from [the latest release](https://github.com/NostalgiaJohn/PolyScope/releases/latest) under **Assets**. Extract it and locate the folder containing §manifest.json§. The separate §.sha256§ file provides the archive checksum.
+Download **PolyScope-vX.Y.Z.zip** from [the latest release](https://github.com/NostalgiaJohn/PolyScope/releases/latest) under **Assets**. Extract it and locate the folder containing `manifest.json`. The separate `.sha256` file provides the archive checksum.
 
-To build from source, run §node build.cjs§ from the project root with Node.js 22 or later. The build uses only Node's standard library and replaces §dist/§. Use the resulting §dist/§ directory as the extension folder.
+To build from source, run `node build.cjs` from the project root with Node.js 22 or later. The build uses only Node's standard library and replaces `dist/`. Use the resulting `dist/` directory as the extension folder.
 
 | Browser                                                                                                       | Load the extension                                                                                                                                  |
 | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Chromium](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked)       | Open §chrome://extensions§, turn on **Developer mode**, choose **Load unpacked** and select the extension folder.                                   |
-| [Firefox](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/)             | Open §about:debugging§, choose **This Firefox → Load Temporary Add-on** and select §manifest.json§ in the extension folder.                         |
+| [Chromium](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked)       | Open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and select the extension folder.                                   |
+| [Firefox](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/)             | Open `about:debugging`, choose **This Firefox → Load Temporary Add-on** and select `manifest.json` in the extension folder.                         |
 | [Safari on macOS](https://developer.apple.com/documentation/safariservices/running-your-safari-web-extension) | In **Settings → Developer**, choose **Add Temporary Extension** and select the extension folder. Safari removes it when you quit or after 24 hours. |
 
 Chromium has an automated [browser test](tests/storage.chromium.cjs). The Firefox and Safari instructions describe temporary development installs. This project does not include a signed store release.
