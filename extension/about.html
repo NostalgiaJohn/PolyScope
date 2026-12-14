@@ -1,0 +1,33 @@
+<!-- Copyright (c) 2026 PolyScope contributors · SPDX-License-Identifier: AGPL-3.0-only -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>License and source · PolyScope</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main class="wrap about">
+      <a href="options.html">← Storage</a>
+      <h1>PolyScope {{version}}</h1>
+      <p>Copyright © 2026 PolyScope contributors</p>
+      <p>
+        You can modify and redistribute PolyScope under the
+        <a href="#license">GNU Affero General Public License, version 3 only</a>. PolyScope comes
+        without warranty.
+      </p>
+      <h2>Source code</h2>
+      <p>
+        Each link downloads a file from this installation. Keep the paths shown below and run
+        <code>node build.cjs</code> from the source folder with Node.js 22 or later to reproduce
+        this build.
+      </p>
+      <ul>
+        {{sources}}
+      </ul>
+      <h2 id="license">License</h2>
+      <pre>{{license}}</pre>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,87 @@
+<!-- Copyright (c) 2026 PolyScope contributors · SPDX-License-Identifier: AGPL-3.0-only -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Storage · PolyScope</title>
+    <link rel="stylesheet" href="options.css" />
+    <script src="database.js" defer></script>
+    <script src="options.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap brand">
+        <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="currentColor" />
+          <path d="M9 12v14m7-20v17m7-16v12" stroke="white" stroke-width="1.6" />
+          <path d="M9 16v7m7-13v9m7-9v6" stroke="white" stroke-width="4" />
+        </svg>
+        PolyScope <span>Settings</span>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="row">
+        <h1>Storage</h1>
+        <button id="clear-all" disabled>Clear all…</button>
+      </div>
+      <div class="summary">
+        <strong id="total">—</strong>
+        <span id="count"></span>
+      </div>
+      <div class="bar" aria-hidden="true">
+        <div id="chart-segment"></div>
+        <div id="holdings-segment"></div>
+      </div>
+      <div class="legend">
+        <span>Chart <b id="chart">—</b></span
+        ><span>Holdings <b id="holdings">—</b></span>
+      </div>
+      <div class="row tools">
+        <label class="search">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="10.5" cy="10.5" r="7" />
+            <path d="m16 16 5 5" />
+          </svg>
+          <input type="search" id="search" aria-label="Search events" placeholder="Search events" />
+        </label>
+        <button id="clear-picked" hidden>Clear selected…</button>
+      </div>
+      <p role="alert" id="error" hidden></p>
+      <table aria-label="Cached data by event">
+        <thead>
+          <tr>
+            <th>
+              <input id="select-all" type="checkbox" aria-label="Select all visible events" />
+            </th>
+            <th><button data-sort="title">Event</button></th>
+            <th><button data-sort="chart">Chart</button></th>
+            <th><button data-sort="holdings">Holdings</button></th>
+            <th><button data-sort="total">Total</button></th>
+            <th><button data-sort="updated">Last checked</button></th>
+            <th aria-label="Actions"></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <div id="empty">Reading saved data…</div>
+      <footer>
+        <span>Sizes reflect saved history. Disk usage may differ.</span>
+        <a href="about.html">License and source</a>
+      </footer>
+      <p id="status" role="status"></p>
+    </main>
+    <template id="trash">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+        <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />
+      </svg>
+    </template>
+    <dialog aria-labelledby="confirm-title" aria-describedby="details">
+      <h2 id="confirm-title">Clear cached data?</h2>
+      <p id="details"></p>
+      <div class="actions">
+        <button id="cancel" autofocus>Cancel</button><button id="confirm">Clear data</button>
+      </div>
+    </dialog>
+  </body>
+</html>
