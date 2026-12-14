@@ -1,0 +1,90 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - name: Check version and tag
+        run: |
+          version=$(node -p "require('./package.json').version")
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::The release tag must match package.json (v$version)."
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - run: npm ci --ignore-scripts
+      - run: npm run format:check
+      - run: npm test
+      - name: Install Chromium and its Linux dependencies
+        run: npx --no-install playwright-core install --with-deps chromium
+      - run: npm run test:browser
+      - name: Package and verify the unpacked extension
+        shell: bash
+        run: |
+          set -euo pipefail
+          file="PolyScope-v$VERSION.zip"
+          mkdir release
+          # Normalize timestamps and ordering so the same revision yields the same ZIP.
+          export TZ=UTC
+          stamp=$(git log -1 --format=%ct)
+          (
+            cd dist
+            find . -type f -exec touch -d "@$stamp" {} +
+            find . -type f -printf '%P\n' | LC_ALL=C sort | zip -X -q "../release/$file" -@
+          )
+          unzip -q "release/$file" -d "$RUNNER_TEMP/check"
+          test -s "$RUNNER_TEMP/check/manifest.json"
+          diff -r dist "$RUNNER_TEMP/check"
+          cd release
+          sha256sum "$file" > "$file.sha256"
+          sha256sum -c "$file.sha256"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: PolyScope-v${{ env.VERSION }}
+          path: release/
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    needs: build
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: PolyScope-${{ github.ref_name }}
+          path: release
+      - name: Publish the tested archive and checksum
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          file="PolyScope-$GITHUB_REF_NAME.zip"
+          sha256sum -c "$file.sha256"
+          gh release create "$GITHUB_REF_NAME" "$file" "$file.sha256" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "PolyScope $GITHUB_REF_NAME" \
+            --notes "Download **$file** under Assets. Extract the folder and load the directory containing manifest.json. The extension includes the AGPLv3 license and its matching source. [Installation guide](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#installation)" \
+            --generate-notes
