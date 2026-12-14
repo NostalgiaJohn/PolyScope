@@ -1,0 +1,22 @@
+{
+  "name": "polyscope",
+  "version": "0.7.0",
+  "private": true,
+  "description": "PolyScope adds live candlestick charts, volume, fill counts and estimated holdings to Polymarket.",
+  "license": "AGPL-3.0-only",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node build.cjs && node --test tests/*.test.cjs",
+    "test:browser": "node build.cjs && node tests/storage.chromium.cjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.0",
+    "prettier": "3.6.2"
+  }
+}
